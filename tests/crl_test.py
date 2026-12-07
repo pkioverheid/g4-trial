@@ -135,7 +135,7 @@ class TestGenerateCrl(unittest.TestCase):
         revoked = crl[0]
 
         self.assertEqual(
-            revoked.revocation_date_utc,#.replace(tzinfo=None),
+            revoked.revocation_date_utc,
             revocation_date,
         )
 

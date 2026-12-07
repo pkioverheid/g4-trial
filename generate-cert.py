@@ -1,8 +1,13 @@
 import argparse
 import logging
+import os
 import sys
 
+from cryptography.hazmat.primitives import serialization
+
+from lib import ra
 from lib.ca import CertificateAuthority
+from lib.cert import IssuerNotFoundError
 from lib.chain import write_full_chain
 from lib.config import Config
 from lib.util import load_yaml
@@ -41,7 +46,7 @@ if __name__ == "__main__":
 
         # Find issuer keypair by its DN from its enrollment
         issuer = load_yaml(os.path.join('enrollment', leaf_profile['issuer']))
-        issuer_keys = KeyPair.for_filename(os.path.splitext(leaf_profile['issuer'])[0])
+        issuer_keys = ca.init_key_pair(os.path.splitext(leaf_profile['issuer'])[0])
 
         # Load or create cryptografic materials
         selfsigned = issuer['subject'] == enrollment['subject']
@@ -76,7 +81,7 @@ if __name__ == "__main__":
         with open(filename, "wb") as f:
             f.write(cert.public_bytes(serialization.Encoding.DER))
 
-        event_log.log_issued_cert(issuer_keys, subject_keys)
+        ca.event_log.log_issued_cert(issuer_keys, subject_keys)
 
         if args.write_full_chain:
             write_full_chain(subject_keys, leaf_profile)

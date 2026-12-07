@@ -25,7 +25,7 @@ class CertificateAuthority:
     @property
     def crl_service(self) -> CRLService:
         return CRLService(self.config, self.event_log)
-    
+
     def init_key_pair(self, filename: str) -> KeyPair:
         """Create an uninitialized key pair for *filename*."""
         basename = Path(filename).stem
