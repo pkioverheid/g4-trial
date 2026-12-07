@@ -77,7 +77,7 @@ if __name__ == "__main__":
         cert = issue_service.sign(leaf_profile, enrollment, issuer, subject_keys, issuer_keys)
 
         # Write issued certificate to disk
-        filename = subject_keys.certderfile
+        filename = subject_keys.derfile
         with open(filename, "wb") as f:
             f.write(cert.public_bytes(serialization.Encoding.DER))
 
