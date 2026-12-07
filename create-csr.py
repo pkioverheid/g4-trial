@@ -22,7 +22,7 @@ if __name__ == "__main__":
 
     config = Config.from_file("config.yaml")
     ca = CertificateAuthority(config)
-    service = ca.csr_service
+    service = ca.request_service
 
     for filename in args.enrollments:
         logger.info(f"Processing {filename}")

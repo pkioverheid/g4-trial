@@ -3,6 +3,8 @@ import os
 
 from cryptography.hazmat.primitives import serialization
 
+from lib.ca import CertificateAuthority
+
 from .keypair import KeyPair
 from .names import generate_basename
 from .util import load_yaml
@@ -10,7 +12,7 @@ from .util import load_yaml
 logger = logging.getLogger(__name__)
 
 
-def write_full_chain(subject_keys: KeyPair, leaf_profile: dict) -> None:
+def write_full_chain(ca: CertificateAuthority, subject_keys: KeyPair, leaf_profile: dict) -> None:
     """
     Writes the full certificate chain for subject
     :param subject_keys:
@@ -29,7 +31,7 @@ def write_full_chain(subject_keys: KeyPair, leaf_profile: dict) -> None:
             issuer_basename = generate_basename(issuer_enrollment['subject'])
 
             # Load and write the key pair of the issuer
-            issuer_keys = KeyPair.for_filename(issuer_basename).load()
+            issuer_keys = ca.init_key_pair(issuer_basename).load()
 
             if issuer_profile['issuer'] == f'{issuer_basename}.yaml':
                 # Write the Root its own PEM file

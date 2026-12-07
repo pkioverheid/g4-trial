@@ -84,6 +84,6 @@ if __name__ == "__main__":
         ca.event_log.log_issued_cert(issuer_keys, subject_keys)
 
         if args.write_full_chain:
-            write_full_chain(subject_keys, leaf_profile)
+            write_full_chain(ca, subject_keys, leaf_profile)
 
         logger.info(f"Certificate issued and saved to {filename}")
