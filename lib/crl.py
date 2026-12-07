@@ -89,7 +89,7 @@ class CRLService:
 
         return crl
     
-    def process(self, ca_keys: KeyPair, revocationfile: str, force: bool = False) -> CertificateRevocationList:
+    def process(self, revocationfile: str, ca_keys: KeyPair, force: bool = False) -> CertificateRevocationList:
 
         # Check must be a CA
         basic_constraints = ca_keys.certificate.extensions.get_extension_for_class(BasicConstraints).value

@@ -1,13 +1,11 @@
 import unittest
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import rsa
 
-from lib.config import Config
-from lib.crl import CRLService
-from lib.events import Eventlog
+from lib.crl import generate_crl
 from lib.keypair import KeyPair
 
 
@@ -35,22 +33,19 @@ class TestGenerateCrl(unittest.TestCase):
             .issuer_name(cls.subject)
             .public_key(cls.private_key.public_key())
             .serial_number(1)
-            .not_valid_before(datetime.now(UTC) - timedelta(days=1))
-            .not_valid_after(datetime.now(UTC) + timedelta(days=365))
+            .not_valid_before(datetime.now(timezone.utc) - timedelta(days=1))
+            .not_valid_after(datetime.now(timezone.utc) + timedelta(days=365))
             .sign(cls.private_key, hashes.SHA256())
         )
 
-        cls.ca_keys = KeyPair.with_contents(
+        cls.ca_keys = KeyPair(
             private_key=cls.private_key,
             public_key=cls.private_key.public_key(),
             certificate=cls.certificate,
         )
 
-        config = Config()
-        cls.service = CRLService(config, Eventlog(config))
-
     def test_empty_revocations(self):
-        crl = self.service.generate(
+        crl = generate_crl(
             revocations=[],
             ca_keys=self.ca_keys,
         )
@@ -69,7 +64,7 @@ class TestGenerateCrl(unittest.TestCase):
         )
 
     def test_crl_number(self):
-        crl = self.service.generate(
+        crl = generate_crl(
             revocations=[],
             ca_keys=self.ca_keys,
             crl_number=42,
@@ -85,7 +80,7 @@ class TestGenerateCrl(unittest.TestCase):
         )
 
     def test_renewal_period(self):
-        crl = self.service.generate(
+        crl = generate_crl(
             revocations=[],
             ca_keys=self.ca_keys,
             renewal_hours=48,
@@ -101,7 +96,7 @@ class TestGenerateCrl(unittest.TestCase):
         )
 
     def test_revoked_certificate(self):
-        crl = self.service.generate(
+        crl = generate_crl(
             revocations=[
                 {
                     "serialNumber": "1234",
@@ -120,9 +115,9 @@ class TestGenerateCrl(unittest.TestCase):
         )
 
     def test_revocation_date_as_datetime(self):
-        revocation_date = datetime(2026, 1, 1, 12, 0, 0, tzinfo=UTC)
+        revocation_date = datetime(2026, 1, 1, 12, 0, 0, tzinfo=timezone.utc)
 
-        crl = self.service.generate(
+        crl = generate_crl(
             revocations=[
                 {
                     "serialNumber": "1234",
@@ -142,7 +137,7 @@ class TestGenerateCrl(unittest.TestCase):
     def test_revocation_date_as_string(self):
         revocation_date = "2026-01-01T12:00:00"
 
-        crl = self.service.generate(
+        crl = generate_crl(
             revocations=[
                 {
                     "serialNumber": "1234",
@@ -160,7 +155,7 @@ class TestGenerateCrl(unittest.TestCase):
         )
 
     def test_default_revocation_reason(self):
-        crl = self.service.generate(
+        crl = generate_crl(
             revocations=[
                 {
                     "serialNumber": "1234",
@@ -179,7 +174,7 @@ class TestGenerateCrl(unittest.TestCase):
         )
 
     def test_revocation_reason(self):
-        crl = self.service.generate(
+        crl = generate_crl(
             revocations=[
                 {
                     "serialNumber": "1234",
@@ -199,7 +194,7 @@ class TestGenerateCrl(unittest.TestCase):
         )
 
     def test_multiple_revocations(self):
-        crl = self.service.generate(
+        crl = generate_crl(
             revocations=[
                 {"serialNumber": "1"},
                 {"serialNumber": "2"},
@@ -215,7 +210,7 @@ class TestGenerateCrl(unittest.TestCase):
         )
 
     def test_authority_key_identifier(self):
-        crl = self.service.generate(
+        crl = generate_crl(
             revocations=[],
             ca_keys=self.ca_keys,
         )
@@ -234,7 +229,7 @@ class TestGenerateCrl(unittest.TestCase):
         )
 
     def test_crl_is_signed_by_ca(self):
-        crl = self.service.generate(
+        crl = generate_crl(
             revocations=[],
             ca_keys=self.ca_keys,
         )

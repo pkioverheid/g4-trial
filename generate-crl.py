@@ -31,7 +31,7 @@ def main():
             )
 
         # Generate
-        service.process(ca_keys, filename, force=args.force, issuer_password=args.issuer_password)
+        service.process(filename, ca_keys, force=args.force, issuer_password=args.issuer_password)
 
 
 if __name__ == "__main__":
