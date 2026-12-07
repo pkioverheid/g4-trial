@@ -1,5 +1,5 @@
 import unittest
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from lib.dates import parse_date_str, parse_not_after
 
@@ -7,16 +7,16 @@ from lib.dates import parse_date_str, parse_not_after
 class TestParseDateStr(unittest.TestCase):
 
     def test_datetime_input(self):
-        value = datetime(2026, 8, 12, 10, 30, tzinfo=timezone.utc)
+        value = datetime(2026, 8, 12, 10, 30, tzinfo=UTC)
         result = parse_date_str(value)
         self.assertIs(result, value)
 
     def test_now(self):
-        before = datetime.now(timezone.utc)
+        before = datetime.now(UTC)
 
         result = parse_date_str("now")
 
-        after = datetime.now(timezone.utc)
+        after = datetime.now(UTC)
 
         self.assertIsInstance(result, datetime)
         self.assertGreaterEqual(result, before)
@@ -29,7 +29,7 @@ class TestParseDateStr(unittest.TestCase):
 
         self.assertEqual(
             result,
-            datetime(2026, 8, 12, 10, 30, tzinfo=timezone.utc),
+            datetime(2026, 8, 12, 10, 30, tzinfo=UTC),
         )
 
     def test_iso_datetime_string_without_timezone(self):
@@ -39,7 +39,7 @@ class TestParseDateStr(unittest.TestCase):
 
         self.assertEqual(
             result,
-            datetime(2026, 8, 12, 10, 30, tzinfo=timezone.utc),
+            datetime(2026, 8, 12, 10, 30, tzinfo=UTC),
         )
 
     def test_invalid_date_string(self):
@@ -50,11 +50,11 @@ class TestParseDateStr(unittest.TestCase):
 class TestParseNotAfter(unittest.TestCase):
 
     def setUp(self):
-        self.not_before = datetime(2026, 1, 1, 12, 0, tzinfo=timezone.utc)
-        self.issuer_not_after = datetime(2027, 1, 1, 12, 0, tzinfo=timezone.utc)
+        self.not_before = datetime(2026, 1, 1, 12, 0, tzinfo=UTC)
+        self.issuer_not_after = datetime(2027, 1, 1, 12, 0, tzinfo=UTC)
 
     def test_datetime_input(self):
-        value = datetime(2026, 6, 1, 12, 0, tzinfo=timezone.utc)
+        value = datetime(2026, 6, 1, 12, 0, tzinfo=UTC)
 
         result = parse_not_after(
             value,
@@ -106,7 +106,7 @@ class TestParseNotAfter(unittest.TestCase):
             self.issuer_not_after,
         )
 
-        expected = datetime(2026, 6, 1, 12, 0, tzinfo=timezone.utc)
+        expected = datetime(2026, 6, 1, 12, 0, tzinfo=UTC)
 
         self.assertEqual(result, expected)
 

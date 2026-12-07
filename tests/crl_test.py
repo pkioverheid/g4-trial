@@ -1,5 +1,5 @@
 import unittest
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes
@@ -35,8 +35,8 @@ class TestGenerateCrl(unittest.TestCase):
             .issuer_name(cls.subject)
             .public_key(cls.private_key.public_key())
             .serial_number(1)
-            .not_valid_before(datetime.now(timezone.utc) - timedelta(days=1))
-            .not_valid_after(datetime.now(timezone.utc) + timedelta(days=365))
+            .not_valid_before(datetime.now(UTC) - timedelta(days=1))
+            .not_valid_after(datetime.now(UTC) + timedelta(days=365))
             .sign(cls.private_key, hashes.SHA256())
         )
 
@@ -120,7 +120,7 @@ class TestGenerateCrl(unittest.TestCase):
         )
 
     def test_revocation_date_as_datetime(self):
-        revocation_date = datetime(2026, 1, 1, 12, 0, 0, tzinfo=timezone.utc)
+        revocation_date = datetime(2026, 1, 1, 12, 0, 0, tzinfo=UTC)
 
         crl = self.service.generate(
             revocations=[
