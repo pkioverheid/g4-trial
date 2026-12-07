@@ -19,7 +19,7 @@ class TestCreateCsr(unittest.TestCase):
             key_size=2048,
         )
 
-        cls.subject_keys = KeyPair(
+        cls.subject_keys = KeyPair.with_contents(
             private_key=cls.private_key,
             public_key=cls.private_key.public_key(),
             certificate=None,

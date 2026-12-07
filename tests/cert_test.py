@@ -21,10 +21,8 @@ from cryptography.x509 import (
     UniformResourceIdentifier,
 )
 
-from lib.cert import IssueService
+from lib.ca import CertificateAuthority
 from lib.config import Config
-from lib.events import Eventlog
-from lib.keypair import KeyPair
 
 
 class TestCert(unittest.TestCase):
@@ -32,11 +30,9 @@ class TestCert(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.config = Config()
-        cls.service = IssueService(cls.config, Eventlog(cls.config))
+        cls.ca = CertificateAuthority(cls.config)
 
     def test_sign(self):
-
-        config = Config()
 
         with open("testdata/G4TRIALEEEUTLGSigsLP2025_profile.yaml") as f:
             profile = yaml.safe_load(f)
@@ -44,10 +40,10 @@ class TestCert(unittest.TestCase):
         with open("testdata/G4TRIALEEEUTLGSigsLP2025_enrollment.yaml") as f:
             enrollment = yaml.safe_load(f)
 
-        subject_keys = KeyPair.for_filename("test").generate_private_key(profile)
+        subject_keys = self.ca.init_key_pair("test").generate_private_key(profile)
         issuer_keys = subject_keys
 
-        cert = self.service.sign(profile, enrollment, enrollment, subject_keys, issuer_keys)
+        cert = self.ca.issue_service.sign(profile, enrollment, enrollment, subject_keys, issuer_keys)
 
         self.assertEqual(cert.public_key(), subject_keys.public_key)
         self.assertEqual(
@@ -146,4 +142,3 @@ class TestCert(unittest.TestCase):
                 general_names=GeneralNames([DNSName("example.com")])
             ),
         )
-

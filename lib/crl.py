@@ -89,14 +89,7 @@ class CRLService:
 
         return crl
     
-    def process(self, revocationfile: str, force: bool = False, issuer_password: str|None = None) -> CertificateRevocationList:
-
-        # Find keys
-        ca_keys = (
-            KeyPair
-            .for_filename(revocationfile)
-            .load(password=issuer_password)
-            )
+    def process(self, revocationfile: str, ca_keys: KeyPair, force: bool = False) -> CertificateRevocationList:
 
         # Check must be a CA
         basic_constraints = ca_keys.certificate.extensions.get_extension_for_class(BasicConstraints).value
@@ -122,7 +115,7 @@ class CRLService:
             output_errors(result.output("detailed")["errors"])
             raise ValueError('Invalid revocations')
 
-        filename = os.path.join(ca_keys.basedir, 'crl', f"{ca_keys.basename}.crl")
+        filename = os.path.join(self.config.base_dir, 'crl', f"{ca_keys.basename}.crl")
 
         current_crl_number = 0
         try:

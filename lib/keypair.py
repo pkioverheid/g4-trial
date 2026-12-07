@@ -1,8 +1,9 @@
 import logging
 import os
-import pathlib
 from enum import StrEnum
+from pathlib import Path
 
+from cryptography import x509
 from cryptography.exceptions import UnsupportedAlgorithm
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
@@ -12,7 +13,6 @@ from cryptography.x509 import (
     load_pem_x509_certificate,
 )
 
-from lib.config import BASEDIR
 from lib.util import force_int
 
 
@@ -33,20 +33,26 @@ def get_hash_algo(name):
 
 class KeyPair:
 
-    privatekeyfile = property(lambda self: os.path.join(self.basedir, 'private', f'{self.basename}.key'))
-    derfile = property(lambda self: os.path.join(self.basedir, 'certs', f'{self.basename}.cer'))
-    pemfile = property(lambda self: os.path.join(self.basedir, 'certs', f'{self.basename}.pem'))
-
-    def __init__(self, private_key, public_key, certificate):
-        self.basedir = BASEDIR
-        self.private_key = private_key
-        self.public_key = public_key
-        self.certificate = certificate
+    @classmethod
+    def with_contents(cls, private_key: rsa.RSAPrivateKey, public_key: rsa.RSAPublicKey, certificate: x509.Certificate):
+        instance = cls()
+        instance.privatekeyfile = None
+        instance.derfile = None
+        instance.pemfile = None
+        instance.private_key = private_key
+        instance.public_key = public_key
+        instance.certificate = certificate
+        return instance
 
     @classmethod
-    def for_filename(cls, filename) -> "KeyPair":
-        instance = cls(None, None, None)
-        instance.basename = pathlib.Path(filename).stem
+    def with_filenames(cls, privatekeyfile: str, certderfile: str, certpemfile: str) -> "KeyPair":
+        instance = cls()
+        instance.privatekeyfile = privatekeyfile
+        instance.derfile = certderfile
+        instance.pemfile = certpemfile
+        instance.private_key = None
+        instance.public_key = None
+        instance.certificate = None
         return instance
 
     def exists(self) -> bool:
@@ -58,7 +64,7 @@ class KeyPair:
     def certificate_exists(self) -> bool:
         return os.path.isfile(self.derfile) or os.path.isfile(self.pemfile)
 
-    def load(self, password=None) -> "KeyPair":
+    def load(self, password: str | None = None) -> "KeyPair":
         if self.public_key:
             logger.debug("Public Key already loaded")
 
@@ -91,7 +97,7 @@ class KeyPair:
         self.public_key = self.certificate.public_key()
         return self
 
-    def generate_private_key(self, profile:dict, password=None) -> "KeyPair":
+    def generate_private_key(self, profile:dict, password: str | None = None) -> "KeyPair":
         publicKeyAlgorithm = profile['publicKeyAlgorithm']
         
         match publicKeyAlgorithm:
@@ -133,6 +139,10 @@ class KeyPair:
 
         return self
 
+    @property
+    def basename(self):
+        return Path(self.derfile).stem
+
     def __str__(self):
         p_loaded = ""
         if self.private_key:
@@ -143,5 +153,10 @@ class KeyPair:
 
         return f'KeyPair<Private Key={self.privatekeyfile}{p_loaded}, Certificate={self.derfile}{c_loaded}>'
 
-    def __eq__(self, value):
-        return self.basename == value
+    def __eq__(self, other):
+        return (self.private_key == other.private_key and 
+            self.public_key == other.public_key and 
+            self.certificate == other.certificate and 
+            self.privatekeyfile == other.privatekeyfile and 
+            self.derfile == other.derfile and 
+            self.pemfile == other.pemfile)

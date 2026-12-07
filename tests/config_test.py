@@ -28,6 +28,7 @@ class TestConfig(unittest.TestCase):
 
     def test_as_dict(self):
         config = Config(
+            base_dir="myca",
             log_filename="test-ca/events.txt",
             ca_issuers_base_url="https://cert.example.com",
             crl_distribution_points_base_url="https://crl.example.com",
@@ -41,6 +42,7 @@ class TestConfig(unittest.TestCase):
         self.assertEqual(
             config.as_dict(),
             {
+                "baseDir": "myca",
                 "logFilename": "test-ca/events.txt",
                 "caIssuersBaseUrl": "https://cert.example.com",
                 "cRLDistributionPointsBaseUrl": "https://crl.example.com",
@@ -54,11 +56,12 @@ class TestConfig(unittest.TestCase):
 
     def test_from_yaml(self):
         yaml_data = """
+baseDir: test-ca
 logFilename: test-ca/events.txt
 caIssuersBaseUrl: https://cert.example.com
 cRLDistributionPointsBaseUrl: https://crl.example.com
 crlRenewalHours: 24
-pdsLocation: 
+pdsLocation:
     url: https://example.com/pds
     language: nl
 """

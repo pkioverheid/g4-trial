@@ -5,10 +5,8 @@ import sys
 from cryptography.hazmat.primitives import serialization
 
 from lib import ra
+from lib.ca import CertificateAuthority
 from lib.config import Config
-from lib.csr import RequestService
-from lib.events import Eventlog
-from lib.keypair import KeyPair
 from lib.util import load_yaml
 
 logging.basicConfig(stream=sys.stdout, level=logging.INFO)
@@ -23,14 +21,13 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     config = Config.from_file("config.yaml")
-    event_log = Eventlog(config)
-
-    service = RequestService(config, event_log)
+    ca = CertificateAuthority(config)
+    service = ca.request_service
 
     for filename in args.enrollments:
         logger.info(f"Processing {filename}")
 
-        subject_keys = KeyPair.for_filename(filename)
+        subject_keys = ca.init_key_pair(filename)
         if subject_keys.exists():
             logger.error(f"Some files already exist for {filename}, skipping")
             continue

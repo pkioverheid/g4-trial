@@ -1,5 +1,5 @@
 import unittest
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes
@@ -15,6 +15,9 @@ class TestGenerateCrl(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
+        config = Config()
+        cls.service = CRLService(config=config, event_log=Eventlog(config=config))
+
         cls.private_key = rsa.generate_private_key(
             public_exponent=65537,
             key_size=2048,
@@ -35,19 +38,16 @@ class TestGenerateCrl(unittest.TestCase):
             .issuer_name(cls.subject)
             .public_key(cls.private_key.public_key())
             .serial_number(1)
-            .not_valid_before(datetime.now(UTC) - timedelta(days=1))
-            .not_valid_after(datetime.now(UTC) + timedelta(days=365))
+            .not_valid_before(datetime.now(timezone.utc) - timedelta(days=1))
+            .not_valid_after(datetime.now(timezone.utc) + timedelta(days=365))
             .sign(cls.private_key, hashes.SHA256())
         )
 
-        cls.ca_keys = KeyPair(
+        cls.ca_keys = KeyPair.with_contents(
             private_key=cls.private_key,
             public_key=cls.private_key.public_key(),
             certificate=cls.certificate,
         )
-
-        config = Config()
-        cls.service = CRLService(config, Eventlog(config))
 
     def test_empty_revocations(self):
         crl = self.service.generate(
@@ -120,7 +120,7 @@ class TestGenerateCrl(unittest.TestCase):
         )
 
     def test_revocation_date_as_datetime(self):
-        revocation_date = datetime(2026, 1, 1, 12, 0, 0, tzinfo=UTC)
+        revocation_date = datetime(2026, 1, 1, 12, 0, 0, tzinfo=timezone.utc)
 
         crl = self.service.generate(
             revocations=[
@@ -135,7 +135,7 @@ class TestGenerateCrl(unittest.TestCase):
         revoked = crl[0]
 
         self.assertEqual(
-            revoked.revocation_date_utc,#.replace(tzinfo=None),
+            revoked.revocation_date_utc,
             revocation_date,
         )
 

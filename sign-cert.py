@@ -7,18 +7,13 @@ import sys
 import yaml
 from cryptography.exceptions import InvalidSignature, UnsupportedAlgorithm
 from cryptography.hazmat.primitives import serialization
-from cryptography.x509 import (
-    load_pem_x509_csr,
-)
+from cryptography.x509 import load_pem_x509_csr
 from jschon import JSON, JSONSchema, create_catalog
 
 from lib import ra
-from lib.cert import IssueService
+from lib.ca import CertificateAuthority
 from lib.chain import write_full_chain
 from lib.config import Config
-from lib.csr import RequestService
-from lib.events import Eventlog
-from lib.keypair import KeyPair
 from lib.names import generate_basename
 from lib.util import load_yaml
 
@@ -66,10 +61,10 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     config = Config.from_file("config.yaml")
-    event_log = Eventlog(config)
+    ca = CertificateAuthority(config)
 
-    request_service = RequestService(config, event_log)
-    issue_service = IssueService(config, event_log)
+    request_service = ca.request_service
+    issue_service = ca.issue_service
 
     for csrfile in args.csrs:
 
@@ -111,21 +106,20 @@ if __name__ == "__main__":
         else:
             enrollment = load_yaml(args.enrollment)
 
-
         # Load the associated profile and validate
         subject_profile = load_yaml(enrollment['profile'])
         ra.validate(enrollment, subject_profile)
 
         # Load subject public key from CSR
         subject_keys = (
-            KeyPair
-            .for_filename(csrfile)
+            ca
+            .init_key_pair(csrfile)
             .load_from_csr(csr)
         )
 
         # Load issuer's keys
         issuer_profile = load_yaml(os.path.join('enrollment', subject_profile['issuer']))
-        issuer_keys = KeyPair.for_filename(generate_basename(issuer_profile['subject']))
+        issuer_keys = ca.init_key_pair(generate_basename(issuer_profile['subject']))
         try:
             issuer_keys.load(password=args.issuer_password)
         except FileNotFoundError:
@@ -140,9 +134,9 @@ if __name__ == "__main__":
         with open(filename, "wb") as f:
             f.write(cert.public_bytes(serialization.Encoding.DER))
 
-        event_log.log_issued_cert(issuer_keys, subject_keys)
+        ca.event_log.log_issued_cert(issuer_keys, subject_keys)
 
         if args.write_full_chain:
-            write_full_chain(subject_keys, subject_profile)
+            write_full_chain(ca, subject_keys, subject_profile)
 
         logger.info(f"Certificate issued and saved to {filename}")
