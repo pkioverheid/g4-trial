@@ -22,9 +22,7 @@ from cryptography.x509 import (
 )
 
 from lib.ca import CertificateAuthority
-from lib.cert import IssueService
 from lib.config import Config
-from lib.events import Eventlog
 
 
 class TestCert(unittest.TestCase):
@@ -32,7 +30,6 @@ class TestCert(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.config = Config()
-        cls.service = IssueService(cls.config, Eventlog(cls.config))
         cls.ca = CertificateAuthority(cls.config)
 
     def test_sign(self):
@@ -46,7 +43,7 @@ class TestCert(unittest.TestCase):
         subject_keys = self.ca.init_key_pair("test").generate_private_key(profile)
         issuer_keys = subject_keys
 
-        cert = self.service.sign(profile, enrollment, enrollment, subject_keys, issuer_keys)
+        cert = self.ca.issue_service.sign(profile, enrollment, enrollment, subject_keys, issuer_keys)
 
         self.assertEqual(cert.public_key(), subject_keys.public_key)
         self.assertEqual(
@@ -145,4 +142,3 @@ class TestCert(unittest.TestCase):
                 general_names=GeneralNames([DNSName("example.com")])
             ),
         )
-
