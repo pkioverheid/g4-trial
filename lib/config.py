@@ -48,6 +48,9 @@ class Config:
     crl_renewal_hours: int = 48
     pds_location: PDSLocation = PDSLocation('https://www.github.com/pkioverheid/g4-trial', 'en')
 
+    def __post_init__(self):
+        ensure_directories(self.base_dir)
+
     @classmethod
     def from_file(cls, filename: str) -> "Config":
         try:
