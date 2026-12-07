@@ -9,6 +9,7 @@ from lib import ra
 from lib.cert import IssuerNotFoundError, IssueService
 from lib.chain import write_full_chain
 from lib.config import Config
+from lib.events import Eventlog
 from lib.keypair import KeyPair
 from lib.util import load_yaml
 
