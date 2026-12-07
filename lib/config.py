@@ -76,12 +76,12 @@ class Config:
             raise SyntaxError("Invalid configuration")
 
         return cls(
-            base_dir=data["baseDir"],
-            log_filename=data["logFilename"],
-            ca_issuers_base_url=data["caIssuersBaseUrl"],
-            crl_distribution_points_base_url=data["cRLDistributionPointsBaseUrl"],
-            crl_renewal_hours=data["crlRenewalHours"],
-            pds_location=PDSLocation(data["pdsLocation"]["url"], data["pdsLocation"]["language"])
+            base_dir=data.get("baseDir", 'ca'),
+            log_filename=data.get("logFilename"),
+            ca_issuers_base_url=data.get("caIssuersBaseUrl"),
+            crl_distribution_points_base_url=data.get("cRLDistributionPointsBaseUrl"),
+            crl_renewal_hours=data.get("crlRenewalHours"),
+            pds_location=PDSLocation(data.get("pdsLocation", {}).get("url"), data.get("pdsLocation", {}).get("language"))
         )
 
     def as_dict(self) -> dict:
