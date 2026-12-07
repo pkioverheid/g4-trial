@@ -2,9 +2,8 @@ import argparse
 import logging
 import sys
 
+from lib.ca import CertificateAuthority
 from lib.config import Config
-from lib.crl import CRLService
-from lib.events import Eventlog
 
 logging.basicConfig(stream=sys.stdout, level=logging.INFO)
 logger = logging.getLogger("generate-crl")
@@ -18,14 +17,21 @@ def main():
     args = parser.parse_args()
 
     config = Config.from_file("config.yaml")
-    event_log = Eventlog(config)
-
-    service = CRLService(config, event_log)
+    ca = CertificateAuthority(config)
+    service = ca.crl_service
 
     for filename in args.revocations:
         logger.info(f"Processing {filename}")
-        service.process(filename, force=args.force, issuer_password=args.issuer_password)
 
+        # Find keys
+        ca_keys = (
+            ca
+            .init_key_pair(filename)
+            .load(password=args.issuer_password)
+            )
+
+        # Generate
+        service.process(ca_keys, filename, force=args.force, issuer_password=args.issuer_password)
 
 
 if __name__ == "__main__":

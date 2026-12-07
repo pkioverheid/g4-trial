@@ -40,7 +40,7 @@ class TestGenerateCrl(unittest.TestCase):
             .sign(cls.private_key, hashes.SHA256())
         )
 
-        cls.ca_keys = KeyPair(
+        cls.ca_keys = KeyPair.with_contents(
             private_key=cls.private_key,
             public_key=cls.private_key.public_key(),
             certificate=cls.certificate,

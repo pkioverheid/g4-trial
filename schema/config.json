@@ -2,6 +2,10 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "properties": {
+    "baseDir": {
+      "type": "string",
+      "description": "Base directory of the created CA files. "
+    },
     "logFilename": {
       "type": "string",
       "description": "Filename of the CA log. This file will contain CA events, such as certificate issuance."

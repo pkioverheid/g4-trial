@@ -6,11 +6,10 @@ import sys
 from cryptography.hazmat.primitives import serialization
 
 from lib import ra
-from lib.cert import IssuerNotFoundError, IssueService
+from lib.ca import CertificateAuthority
+from lib.cert import IssuerNotFoundError
 from lib.chain import write_full_chain
 from lib.config import Config
-from lib.events import Eventlog
-from lib.keypair import KeyPair
 from lib.util import load_yaml
 
 logging.basicConfig(stream=sys.stdout, level=logging.INFO)
@@ -28,13 +27,13 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     config = Config.from_file("config.yaml")
-    event_log = Eventlog(config)
-    issue_service = IssueService(config, event_log)
+    ca = CertificateAuthority(config)
+    issue_service = ca.issue_service
 
     for filename in args.enrollments:
         logger.info(f"Processing {filename}")
 
-        subject_keys = KeyPair.for_filename(filename)
+        subject_keys = ca.init_key_pair(filename)
         if subject_keys.exists():
             logger.error(f"Some files already exist for {filename}, skipping")
             continue
