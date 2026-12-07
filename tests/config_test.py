@@ -1,4 +1,6 @@
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from lib.config import Config, PDSLocation
 
@@ -26,7 +28,7 @@ class TestConfig(unittest.TestCase):
             ),
         )
 
-    def test_as_dict(self):
+    def test_to_dict(self):
         config = Config(
             base_dir="myca",
             log_filename="test-ca/events.txt",
@@ -40,7 +42,7 @@ class TestConfig(unittest.TestCase):
         )
 
         self.assertEqual(
-            config.as_dict(),
+            config.to_dict(),
             {
                 "baseDir": "myca",
                 "logFilename": "test-ca/events.txt",
@@ -88,3 +90,31 @@ pdsLocation:
                 language="nl",
             ),
         )
+
+    def test_from_yaml_rejects_invalid_schema(self):
+        yaml_data = """
+baseDir: test-ca
+unknownField: value
+"""
+
+        with self.assertRaises(SyntaxError):
+            Config.from_yaml(yaml_data)
+
+    def test_from_file_uses_yaml_deserialization(self):
+        yaml_data = """
+baseDir: test-ca
+logFilename: test-ca/events.txt
+caIssuersBaseUrl: https://cert.example.com
+cRLDistributionPointsBaseUrl: https://crl.example.com
+crlRenewalHours: 24
+pdsLocation:
+    url: https://example.com/pds
+    language: nl
+"""
+        with TemporaryDirectory() as temp_dir:
+            filename = Path(temp_dir) / "config.yaml"
+            filename.write_text(yaml_data, encoding="utf-8")
+
+            config = Config.from_file(str(filename))
+
+        self.assertEqual(config.base_dir, "test-ca")

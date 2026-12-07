@@ -143,7 +143,7 @@ class IssueService:
         logger.debug(f"Signing certificate {as_name(enrollment['subject']).rfc4514_string()} using {issuer_name.rfc4514_string()}")
 
         # Replace placeholders with actual values
-        replacements = self.config.as_dict()
+        replacements = self.config.to_dict()
         replacements['issuerBaseName'] = issuer_keys.basename
         if keys_exist(profile, ['extensions', 'authorityInfoAccess', 'caIssuers']):
             profile['extensions']['authorityInfoAccess']['caIssuers'] = profile['extensions']['authorityInfoAccess']['caIssuers'] % replacements
