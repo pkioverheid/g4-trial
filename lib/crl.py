@@ -115,7 +115,7 @@ class CRLService:
             output_errors(result.output("detailed")["errors"])
             raise ValueError('Invalid revocations')
 
-        filename = os.path.join(ca_keys.basedir, 'crl', f"{ca_keys.basename}.crl")
+        filename = os.path.join(self.config.base_dir, 'crl', f"{ca_keys.basename}.crl")
 
         current_crl_number = 0
         try:
