@@ -16,7 +16,7 @@ logging.basicConfig(stream=sys.stdout, level=logging.INFO)
 logger = logging.getLogger("generate-cert")
 
 
-def main():
+def main(raw_args=None):
 
     parser = argparse.ArgumentParser()
     parser.add_argument('--profile-override', action="store", help="Override Certificate Profile in enrollments")
@@ -25,7 +25,7 @@ def main():
     parser.add_argument('--write-full-chain', action="store_true",
                         help="Write a PEM encoded file containing the entire chain, excluding the root, and write the Root to its own PEM encoded file")
     parser.add_argument('enrollments', nargs='+', help="Enrollments to process")
-    args = parser.parse_args()
+    args = parser.parse_args(raw_args)
 
     config = Config.from_file("config.yaml")
     ca = CertificateAuthority(config)

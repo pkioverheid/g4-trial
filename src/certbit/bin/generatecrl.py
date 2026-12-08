@@ -9,12 +9,12 @@ logging.basicConfig(stream=sys.stdout, level=logging.INFO)
 logger = logging.getLogger("generate-crl")
 
 
-def main():
+def main(raw_args=None):
     parser = argparse.ArgumentParser()
     parser.add_argument('-f', '--force', action='store_true', help="If files are absent, generate boilerplate YAML and CRL files")
     parser.add_argument('--issuer-password', action="store", help="Password to decrypt issuer's private key")
     parser.add_argument('revocations', nargs='+', help="Generate CRLs for these files")
-    args = parser.parse_args()
+    args = parser.parse_args(raw_args)
 
     config = Config.from_file("config.yaml")
     ca = CertificateAuthority(config)

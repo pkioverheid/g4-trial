@@ -1,8 +1,10 @@
+import argparse
 import logging
-import subprocess
 import sys
 from pathlib import Path
 
+from certbit.bin.generatecert import main as generate_cert
+from certbit.bin.generatecrl import main as generate_crl
 from certbit.domains import verify
 from certbit.util import choose, load_yaml
 
@@ -11,28 +13,34 @@ logger = logging.getLogger("create-ca")
 
 
 def main():
-    options = load_yaml("domains.yaml")['domains']
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--structure', default='structure.yaml', help="File containing the structure of hierarchies")
+    args = parser.parse_args()
+
+    options = load_yaml(args.structure)['domains']
     if not verify(options):
         sys.exit(1)
 
     hierarchy = choose("Choose a domain:", list(options.keys()))
 
     enrollmentfiles = options[hierarchy]
-    revocationfiles = [Path("revocations").joinpath(Path(enrollmentfile).name) for enrollmentfile in enrollmentfiles]
-
-    gen_certs = ["python", "generate-cert.py"]
-    gen_certs.extend(enrollmentfiles)
-    subprocess.run(gen_certs, check=True)
-
-    gen_crls = ["python", "generate-crl.py"]
-    gen_crls.extend(revocationfiles)
-    subprocess.run(gen_crls, check=True)
+    generate_cert(enrollmentfiles)
+        
+    revocationfiles = [str(Path("revocations").joinpath(Path(enrollmentfile).name)) for enrollmentfile in enrollmentfiles]
+    generate_crl(revocationfiles)
 
     print('\nTo automate this step, run next time:')
+
+    gen_certs = ["generate-cert"]
+    gen_certs.extend(enrollmentfiles)
     filenames = "\' \'".join(enrollmentfiles)
-    print(f'python generate-cert.py \'{filenames}\'')
-    filenames = "\' \'".join([str(f) for f in revocationfiles])
-    print(f'python generate-crl.py --force \'{filenames}\'')
+    print(f'generate-cert \'{filenames}\'')
+
+    gen_crls = ["generate-crl"]
+    gen_crls.extend(revocationfiles)
+    filenames = "\' \'".join(revocationfiles)
+    print(f'generate-crl --force \'{filenames}\'')
 
 
 if __name__ == "__main__":
