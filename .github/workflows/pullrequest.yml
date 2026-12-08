@@ -24,7 +24,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install flake8 pytest
-          python -m pip install .
+          python -m pip install -r requirements.txt
       - name: Lint with flake8
         run: |
           # stop the build if there are Python syntax errors or undefined names
@@ -49,7 +49,7 @@ jobs:
           python-version: '3.12'
 
       - name: Install packages
-        run: python -m pip install --upgrade pip && python -m pip install .
+        run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
 
       - name: Create CA
         run: echo 1 | create-ca
@@ -84,7 +84,7 @@ jobs:
           python-version: '3.12'
 
       - name: Install packages
-        run: python -m pip install --upgrade pip && python -m pip install .
+        run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
 
       - name: Create Root
         run: |
@@ -126,7 +126,7 @@ jobs:
           python-version: '3.12'
 
       - name: Install packages
-        run: python -m pip install --upgrade pip && python -m pip install .
+        run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
 
       - name: Create Root CRLs
         run: |
@@ -155,7 +155,7 @@ jobs:
           python-version: '3.12'
 
       - name: Install packages
-        run: python -m pip install --upgrade pip && python -m pip install .
+        run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
 
       - name: Generate CSR
         run: |
@@ -197,7 +197,7 @@ jobs:
           python-version: '3.12'
 
       - name: Install packages
-        run: python -m pip install --upgrade pip && python -m pip install .
+        run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
 
       - name: Create CA
         run: echo 2 | create-ca
@@ -232,7 +232,7 @@ jobs:
           python-version: '3.12'
 
       - name: Install packages
-        run: python -m pip install --upgrade pip && python -m pip install .
+        run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
 
       - name: Create CA
         run: echo 1 | create-ca
@@ -267,7 +267,7 @@ jobs:
           python-version: '3.12'
 
       - name: Install packages
-        run: python -m pip install --upgrade pip && python -m pip install .
+        run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
 
       - name: Create CAs
         run: |
@@ -294,7 +294,7 @@ jobs:
           python-version: '3.12'
 
       - name: Install packages
-        run: python -m pip install --upgrade pip && python -m pip install .
+        run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
 
       - name: Create Root
         run: generate-cert --subject-password RootPassword1 "enrollment/TRIALPKIoverheidG4RootPrivGTLS2024.yaml"
@@ -346,7 +346,7 @@ jobs:
           python-version: '3.12'
 
       - name: Install packages
-        run: python -m pip install --upgrade pip && python -m pip install .
+        run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
 
       - name: Create CA
         run: echo 1 | create-ca
