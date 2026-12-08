@@ -2,7 +2,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from lib.config import Config, PDSLocation
+from certbit.config import Config, PDSLocation
 
 
 class TestConfig(unittest.TestCase):

@@ -6,7 +6,7 @@ WORKDIR /app
 # Install dependencies
 COPY requirements.txt .
 RUN python -m pip install --no-cache-dir --upgrade pip && \
-    python -m pip install --no-cache-dir -r requirements.txt
+    python -m pip install --no-cache-dir .
 
 # Stage 2: Runtime
 FROM python:3.12-slim AS runtime

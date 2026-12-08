@@ -3,7 +3,7 @@ import os
 
 from cryptography.hazmat.primitives import serialization
 
-from lib.ca import CertificateAuthority
+from certbit.ca import CertificateAuthority
 
 from .keypair import KeyPair
 from .names import generate_basename

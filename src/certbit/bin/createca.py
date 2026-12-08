@@ -3,8 +3,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-from lib.domains import verify
-from lib.util import choose, load_yaml
+from certbit.domains import verify
+from certbit.util import choose, load_yaml
 
 logging.basicConfig(stream=sys.stdout, level=logging.INFO)
 logger = logging.getLogger("create-ca")

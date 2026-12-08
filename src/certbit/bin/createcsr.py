@@ -4,17 +4,16 @@ import sys
 
 from cryptography.hazmat.primitives import serialization
 
-from lib import ra
-from lib.ca import CertificateAuthority
-from lib.config import Config
-from lib.util import load_yaml
+from certbit import ra
+from certbit.ca import CertificateAuthority
+from certbit.config import Config
+from certbit.util import load_yaml
 
 logging.basicConfig(stream=sys.stdout, level=logging.INFO)
 logger = logging.getLogger("create-csr")
 
 
-if __name__ == "__main__":
-
+def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--subject-password', action="store", help="Password to encrypt subject's private key")
     parser.add_argument('enrollments', nargs='+', help="Enrollment to create key pairs and Certificate Signing Request for")
@@ -45,3 +44,6 @@ if __name__ == "__main__":
 
         logger.info(f"Private key written to {subject_keys.privatekeyfile}")
         logger.info(f"CSR written to {csr_path}")
+
+if __name__ == "__main__":
+    main()

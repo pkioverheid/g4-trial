@@ -1,11 +1,11 @@
 from pathlib import Path
 
-from lib.cert import IssueService
-from lib.config import Config
-from lib.crl import CRLService
-from lib.csr import RequestService
-from lib.events import Eventlog
-from lib.keypair import KeyPair
+from certbit.cert import IssueService
+from certbit.config import Config
+from certbit.crl import CRLService
+from certbit.csr import RequestService
+from certbit.events import Eventlog
+from certbit.keypair import KeyPair
 
 
 class CertificateAuthority:

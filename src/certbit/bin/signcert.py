@@ -10,12 +10,12 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.x509 import load_pem_x509_csr
 from jschon import JSON, JSONSchema, create_catalog
 
-from lib import ra
-from lib.ca import CertificateAuthority
-from lib.chain import write_full_chain
-from lib.config import Config
-from lib.names import generate_basename
-from lib.util import load_yaml
+from certbit import ra
+from certbit.ca import CertificateAuthority
+from certbit.chain import write_full_chain
+from certbit.config import Config
+from certbit.names import generate_basename
+from certbit.util import load_yaml
 
 logging.basicConfig(stream=sys.stdout, level=logging.INFO)
 logger = logging.getLogger("sign-cert")
@@ -44,7 +44,7 @@ def _find_profile_for(enrollment: dict) -> str:
     return matches[0]
 
 
-if __name__ == "__main__":
+def main():
 
     parser = argparse.ArgumentParser()
     parser.add_argument('--issuer-password', action="store", help="Password to decrypt issuer's private key")
@@ -140,3 +140,6 @@ if __name__ == "__main__":
             write_full_chain(ca, subject_keys, subject_profile)
 
         logger.info(f"Certificate issued and saved to {filename}")
+
+if __name__ == "__main__":
+    main()

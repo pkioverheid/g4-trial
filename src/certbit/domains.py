@@ -1,6 +1,6 @@
 import os
 
-from lib.util import load_yaml
+from certbit.util import load_yaml
 
 
 def verify(data):

@@ -15,7 +15,7 @@ def force_int(value):
 
 
 def load_yaml(filename):
-    with open(filename, 'r') as f:
+    with open(filename, 'r', encoding='utf-8') as f:
         return yaml.safe_load(f)
 
 

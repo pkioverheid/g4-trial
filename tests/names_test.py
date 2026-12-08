@@ -3,7 +3,7 @@ import unittest
 from cryptography import x509
 from cryptography.x509.oid import NameOID
 
-from lib.names import as_name
+from certbit.names import as_name
 
 
 class TestDNFunctions(unittest.TestCase):

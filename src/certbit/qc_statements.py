@@ -7,7 +7,7 @@ from asn1crypto.core import (
     SequenceOf,
 )
 
-from lib.config import Config
+from certbit.config import Config
 
 
 class SemanticsInformation(Sequence):

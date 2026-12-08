@@ -5,10 +5,10 @@ from cryptography import x509
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import rsa
 
-from lib.config import Config
-from lib.crl import CRLService
-from lib.events import Eventlog
-from lib.keypair import KeyPair
+from certbit.config import Config
+from certbit.crl import CRLService
+from certbit.events import Eventlog
+from certbit.keypair import KeyPair
 
 
 class TestGenerateCrl(unittest.TestCase):

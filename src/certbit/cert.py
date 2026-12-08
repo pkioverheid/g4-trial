@@ -6,7 +6,7 @@ from cryptography.hazmat.primitives.asymmetric import padding
 from cryptography.x509 import UnrecognizedExtension
 from cryptography.x509.oid import ObjectIdentifier
 
-from lib import dates
+from certbit import dates
 
 from .config import Config
 from .events import Eventlog

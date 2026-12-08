@@ -1,8 +1,8 @@
 import os
 import unittest
 
-from lib.config import Config
-from lib.events import Eventlog
+from certbit.config import Config
+from certbit.events import Eventlog
 
 
 class TestEventlog(unittest.TestCase):

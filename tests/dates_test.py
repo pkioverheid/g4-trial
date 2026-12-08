@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime, timedelta, timezone
 
-from lib.dates import parse_date_str, parse_not_after
+from certbit.dates import parse_date_str, parse_not_after
 
 
 class TestParseDateStr(unittest.TestCase):

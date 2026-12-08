@@ -2,8 +2,8 @@ import argparse
 import logging
 import sys
 
-from lib.ca import CertificateAuthority
-from lib.config import Config
+from certbit.ca import CertificateAuthority
+from certbit.config import Config
 
 logging.basicConfig(stream=sys.stdout, level=logging.INFO)
 logger = logging.getLogger("generate-crl")

@@ -1,6 +1,6 @@
 import unittest
 
-from lib.util import force_int, keys_exist
+from certbit.util import force_int, keys_exist
 
 
 class TestForceInt(unittest.TestCase):

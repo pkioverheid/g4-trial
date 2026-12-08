@@ -11,10 +11,10 @@ from cryptography.x509 import (
     SubjectAlternativeName,
 )
 
-from lib.keypair import KeyPair, get_hash_algo
-from lib.names import as_dict, as_name
-from lib.san import build_san_extension, read_generalnames
-from lib.util import force_int
+from certbit.keypair import KeyPair, get_hash_algo
+from certbit.names import as_dict, as_name
+from certbit.san import build_san_extension, read_generalnames
+from certbit.util import force_int
 
 logger = logging.getLogger(__name__)
 

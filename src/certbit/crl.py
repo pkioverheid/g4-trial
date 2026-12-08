@@ -13,8 +13,9 @@ from cryptography.x509 import (
 from cryptography.x509.extensions import BasicConstraints
 from jschon import JSON, JSONSchema, create_catalog
 
-from lib.config import Config
-from lib.events import Eventlog
+from certbit.config import Config
+from certbit.events import Eventlog
+from certbit.schema import read_schema
 
 from .keypair import KeyPair
 from .util import force_int, load_yaml, output_errors
@@ -22,8 +23,7 @@ from .util import force_int, load_yaml, output_errors
 logger = logging.getLogger(__name__)
 
 
-catalog = create_catalog("2020-12")
-schema = JSONSchema.loadf(os.path.join('schema', 'revocations.json'))
+schema = read_schema("revocations.json")
 
 reason_map = {
     "unspecified": ReasonFlags.unspecified,

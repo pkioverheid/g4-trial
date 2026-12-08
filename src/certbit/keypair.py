@@ -13,7 +13,7 @@ from cryptography.x509 import (
     load_pem_x509_certificate,
 )
 
-from lib.util import force_int
+from certbit.util import force_int
 
 
 class Crypto(StrEnum):
