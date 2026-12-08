@@ -39,11 +39,9 @@ class Config(DataClassYAMLMixin):
     pds_location: PDSLocation = PDSLocation('https://www.github.com/pkioverheid/g4-trial', 'en')
 
     class Config(BaseConfig):
-        def __init__(self, *args, **kwargs):
-            super().__init__(*args, **kwargs)
-            self.serialize_by_alias = True
-            self.allow_deserialization_not_by_alias = True
-            self.aliases = {
+        serialize_by_alias = True
+        allow_deserialization_not_by_alias = True
+        aliases = {  # noqa: RUF012
                 'base_dir': 'baseDir',
                 'log_filename': 'logFilename',
                 'ca_issuers_base_url': 'caIssuersBaseUrl',
