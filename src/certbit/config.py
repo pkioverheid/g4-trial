@@ -39,8 +39,6 @@ class Config(DataClassYAMLMixin):
     pds_location: PDSLocation = PDSLocation('https://www.github.com/pkioverheid/g4-trial', 'en')
 
     class Config(BaseConfig):
-        serialize_by_alias = True
-        allow_deserialization_not_by_alias = True
         aliases = {  # noqa: RUF012
                 'base_dir': 'baseDir',
                 'log_filename': 'logFilename',
@@ -49,6 +47,9 @@ class Config(DataClassYAMLMixin):
                 'crl_renewal_hours': 'crlRenewalHours',
                 'pds_location': 'pdsLocation',
             }
+        serialize_by_alias = True
+        allow_deserialization_not_by_alias = True
+
 
     def __post_init__(self):
         ensure_directories(self.base_dir)
