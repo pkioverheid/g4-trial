@@ -97,9 +97,9 @@ class KeyPair:
         self.public_key = self.certificate.public_key()
         return self
 
-    def generate_private_key(self, profile:dict, password: str | None = None) -> "KeyPair":
+    def generate_private_key(self, profile: dict, password: str | None = None) -> "KeyPair":
         publicKeyAlgorithm = profile['publicKeyAlgorithm']
-        
+
         match publicKeyAlgorithm:
             case Crypto.RSA:
                 self.private_key = rsa.generate_private_key(
@@ -110,7 +110,7 @@ class KeyPair:
                 raise UnsupportedAlgorithm(f"Unsupported publicKeyAlgorithm {publicKeyAlgorithm}")
 
         logger.info(f"Generated keypair using {publicKeyAlgorithm}")
-        
+
         self.public_key = self.private_key.public_key()
 
         logger.debug(f"Saving private key to {self.privatekeyfile}")
@@ -154,9 +154,9 @@ class KeyPair:
         return f'KeyPair<Private Key={self.privatekeyfile}{p_loaded}, Certificate={self.derfile}{c_loaded}>'
 
     def __eq__(self, other):
-        return (self.private_key == other.private_key and 
-            self.public_key == other.public_key and 
-            self.certificate == other.certificate and 
-            self.privatekeyfile == other.privatekeyfile and 
-            self.derfile == other.derfile and 
-            self.pemfile == other.pemfile)
+        return (self.private_key == other.private_key and
+                self.public_key == other.public_key and
+                self.certificate == other.certificate and
+                self.privatekeyfile == other.privatekeyfile and
+                self.derfile == other.derfile and
+                self.pemfile == other.pemfile)

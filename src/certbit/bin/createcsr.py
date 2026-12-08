@@ -45,5 +45,6 @@ def main():
         logger.info(f"Private key written to {subject_keys.privatekeyfile}")
         logger.info(f"CSR written to {csr_path}")
 
+
 if __name__ == "__main__":
     main()

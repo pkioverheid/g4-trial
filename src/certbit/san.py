@@ -13,7 +13,7 @@ from cryptography import x509
 from cryptography.x509.oid import ObjectIdentifier
 
 
-def build_san_extension(subjectAltNames: list[dict[str,Any] | str]) -> list[x509.GeneralName]:
+def build_san_extension(subjectAltNames: list[dict[str, Any] | str]) -> list[x509.GeneralName]:
     """
     Encodes SubjectAlternateNames
     """
@@ -48,7 +48,7 @@ def build_san_extension(subjectAltNames: list[dict[str,Any] | str]) -> list[x509
             typeId = ObjectIdentifier('1.3.6.1.5.5.7.8.3')
             if 'type-id' in name:
                 typeId = ObjectIdentifier(name['type-id'])
-            
+
             general_name = x509.OtherName(typeId, permanent_identifier.dump())
 
         elif 'type-id' in name:
@@ -70,7 +70,7 @@ def build_san_extension(subjectAltNames: list[dict[str,Any] | str]) -> list[x509
 
         else:
             raise NotImplementedError(f"Handling of SAN {name} is currently not supported. Please open a Github issue. ")
-        
+
         sans.append(general_name)
 
     return sans
@@ -100,7 +100,7 @@ def read_generalnames(names_raw: bytes):
     Parses GeneralNames as DER and returns a list of included alternate names
     """
 
-    results:list[str | dict] = []
+    results: list[str | dict] = []
 
     names = GeneralNames.load(names_raw)
 

@@ -29,7 +29,7 @@ class IssueService:
         self.config = config
         self.event_log = event_log
 
-    def _handle_extensions(self, builder: x509.CertificateBuilder, ext: dict, enrollment: dict, subject_keys:KeyPair, ca_keys:KeyPair) -> x509.CertificateBuilder:
+    def _handle_extensions(self, builder: x509.CertificateBuilder, ext: dict, enrollment: dict, subject_keys: KeyPair, ca_keys: KeyPair) -> x509.CertificateBuilder:  # noqa: C901
         if 'basicConstraints' in ext:
             builder = builder.add_extension(
                 x509.BasicConstraints(
@@ -129,17 +129,17 @@ class IssueService:
         if 'subjectAltNames' in enrollment:
             builder = builder.add_extension(
                     x509.SubjectAlternativeName(
-                    build_san_extension(enrollment['subjectAltNames'])
-                ),
-                critical=ext.get('subjectAltNames', {}).get('critical', False)
-            )
+                        build_san_extension(enrollment['subjectAltNames'])
+                    ),
+                    critical=ext.get('subjectAltNames', {}).get('critical', False)
+                )
 
         return builder
 
-    def sign(self, profile:dict, enrollment:dict, issuer_enrollment:dict, subject_keys:KeyPair, issuer_keys:KeyPair) -> x509.Certificate:
+    def sign(self, profile: dict, enrollment: dict, issuer_enrollment: dict, subject_keys: KeyPair, issuer_keys: KeyPair) -> x509.Certificate:
 
         issuer_name = issuer_keys.certificate.subject if issuer_keys.certificate is not None else as_name(issuer_enrollment['subject'])
-        
+
         logger.debug(f"Signing certificate {as_name(enrollment['subject']).rfc4514_string()} using {issuer_name.rfc4514_string()}")
 
         # Replace placeholders with actual values
@@ -167,7 +167,7 @@ class IssueService:
             .not_valid_before(not_before)
             .not_valid_after(not_after)
         )
-        
+
         # Build extensions
         builder = self._handle_extensions(builder, profile['extensions'], enrollment, subject_keys, issuer_keys)
 
@@ -180,7 +180,7 @@ class IssueService:
                                 mgf=padding.MGF1(hash_algo),
                                 salt_length=force_int(profile.get('saltLength', 64))
                             )
-            
+
         # Sign certificate
         cert = builder.sign(
             private_key=issuer_keys.private_key,

@@ -37,10 +37,10 @@ def _find_profile_for(enrollment: dict) -> str:
         if result.valid:
             matches.append(profilefilename)
     if not matches:
-        raise ValueError(f'Certificate profile for {csrfile} not found, please verify manually the CSR')
+        raise ValueError('No matching certificate profile was found, please verify manually the CSR')
     if len(matches) > 1:
         raise ValueError(
-            f'Multiple certificate profiles found for {csrfile}: {matches}. Please specify the correct profile using the --profile switch. ')
+            'Multiple certificate profiles found. Please specify the correct profile using the --profile switch. ')
     return matches[0]
 
 
@@ -86,8 +86,11 @@ def main():
         if not args.enrollment:
             # No enrollment file was provided, rebuild from CSR data to allow verification one set of code
             enrollment = request_service.rebuild_enrollment(csr)
-            enrollment['profile'] = args.profile or _find_profile_for(enrollment)
-            
+            try:
+                enrollment['profile'] = args.profile or _find_profile_for(enrollment)
+            except ValueError as e:
+                raise ValueError(f'Unable to find exactly one certificate profile for {csrfile}') from e
+
             if args.write_enrollment:
                 # Only write the enrollment file. Don't validate data against the certificate profile as this option
                 # may be used to correct an incorrect CSR
@@ -140,6 +143,7 @@ def main():
             write_full_chain(ca, subject_keys, subject_profile)
 
         logger.info(f"Certificate issued and saved to {filename}")
+
 
 if __name__ == "__main__":
     main()

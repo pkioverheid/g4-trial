@@ -11,7 +11,7 @@ from cryptography.x509 import (
     load_der_x509_crl,
 )
 from cryptography.x509.extensions import BasicConstraints
-from jschon import JSON, JSONSchema, create_catalog
+from jschon import JSON
 
 from certbit.config import Config
 from certbit.events import Eventlog
@@ -21,7 +21,6 @@ from .keypair import KeyPair
 from .util import force_int, load_yaml, output_errors
 
 logger = logging.getLogger(__name__)
-
 
 schema = read_schema("revocations.json")
 
@@ -88,7 +87,7 @@ class CRLService:
         )
 
         return crl
-    
+
     def process(self, revocationfile: str, ca_keys: KeyPair, force: bool = False) -> CertificateRevocationList:
 
         # Check must be a CA

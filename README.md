@@ -94,7 +94,7 @@ First you'll need to install the software. This can be done directly on your hos
 ## (option 1) Installation locally
 
 1. Clone this repository locally
-2. You will need Python >=3.10 installed. If not already installed, please follow the instructions for your operating system at https://www.python.org;
+2. You will need Python >=3.12 installed. If not already installed, please follow the instructions for your operating system at https://www.python.org;
 3. To be able to install additional libraries, you will need to install `pip`. For instructions please refer to https://packaging.python.org/en/latest/tutorials/installing-packages/;
 4. (optional) create and activate a virtualenv, see previous hyperlink;
 5. Install the library: 

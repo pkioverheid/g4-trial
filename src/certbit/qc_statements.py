@@ -11,11 +11,11 @@ from certbit.config import Config
 
 
 class SemanticsInformation(Sequence):
-    _fields = [('semanticsIdentifier', ObjectIdentifier)] # noqa: RUF012
+    _fields = [('semanticsIdentifier', ObjectIdentifier)]  # noqa: RUF012
 
 
 class QCStatement(Sequence):
-    _fields = [ # noqa: RUF012
+    _fields = [  # noqa: RUF012
         ('statementId', ObjectIdentifier),
         ('statementInfo', Any, {'optional': True})
     ]

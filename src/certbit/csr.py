@@ -45,10 +45,10 @@ class RequestService:
         if 'subjectAltNames' in enrollment:
             builder = builder.add_extension(
                     x509.SubjectAlternativeName(
-                    build_san_extension(enrollment['subjectAltNames'])
-                ),
-                critical=False
-            )
+                        build_san_extension(enrollment['subjectAltNames'])
+                    ),
+                    critical=False
+                )
 
         return builder.sign(subject_keys.private_key,
                             algorithm=hash_algo,
@@ -60,7 +60,7 @@ class RequestService:
     def verify(self, csr: CertificateSigningRequest) -> None:
         """
         Verifies whether the CSR is acceptable to us. Raises an
-        exception if it fails. 
+        exception if it fails.
         """
         if not csr.is_signature_valid:
             raise InvalidSignature()

@@ -88,5 +88,6 @@ def main():
 
         logger.info(f"Certificate issued and saved to {filename}")
 
+
 if __name__ == "__main__":
     main()

@@ -40,4 +40,3 @@ class CertificateAuthority:
             str(certificate_der_file),
             str(certificate_pem_file),
         )
-

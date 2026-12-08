@@ -22,12 +22,12 @@ def main():
 
     gen_certs = ["python", "generate-cert.py"]
     gen_certs.extend(enrollmentfiles)
-    subprocess.run(gen_certs, check=True) 
+    subprocess.run(gen_certs, check=True)
 
     gen_crls = ["python", "generate-crl.py"]
     gen_crls.extend(revocationfiles)
-    subprocess.run(gen_crls, check=True) 
-    
+    subprocess.run(gen_crls, check=True)
+
     print('\nTo automate this step, run next time:')
     filenames = "\' \'".join(enrollmentfiles)
     print(f'python generate-cert.py \'{filenames}\'')
