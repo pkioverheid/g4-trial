@@ -11,10 +11,10 @@ from cryptography.x509 import (
     SubjectAlternativeName,
 )
 
-from lib.keypair import KeyPair, get_hash_algo
-from lib.names import as_dict, as_name
-from lib.san import build_san_extension, read_generalnames
-from lib.util import force_int
+from certbit.keypair import KeyPair, get_hash_algo
+from certbit.names import as_dict, as_name
+from certbit.san import build_san_extension, read_generalnames
+from certbit.util import force_int
 
 logger = logging.getLogger(__name__)
 
@@ -45,10 +45,10 @@ class RequestService:
         if 'subjectAltNames' in enrollment:
             builder = builder.add_extension(
                     x509.SubjectAlternativeName(
-                    build_san_extension(enrollment['subjectAltNames'])
-                ),
-                critical=False
-            )
+                        build_san_extension(enrollment['subjectAltNames'])
+                    ),
+                    critical=False
+                )
 
         return builder.sign(subject_keys.private_key,
                             algorithm=hash_algo,
@@ -60,7 +60,7 @@ class RequestService:
     def verify(self, csr: CertificateSigningRequest) -> None:
         """
         Verifies whether the CSR is acceptable to us. Raises an
-        exception if it fails. 
+        exception if it fails.
         """
         if not csr.is_signature_valid:
             raise InvalidSignature()

@@ -5,18 +5,18 @@ import sys
 
 from cryptography.hazmat.primitives import serialization
 
-from lib import ra
-from lib.ca import CertificateAuthority
-from lib.cert import IssuerNotFoundError
-from lib.chain import write_full_chain
-from lib.config import Config
-from lib.util import load_yaml
+from certbit import ra
+from certbit.ca import CertificateAuthority
+from certbit.cert import IssuerNotFoundError
+from certbit.chain import write_full_chain
+from certbit.config import Config
+from certbit.util import load_yaml
 
 logging.basicConfig(stream=sys.stdout, level=logging.INFO)
 logger = logging.getLogger("generate-cert")
 
 
-if __name__ == "__main__":
+def main(raw_args=None):
 
     parser = argparse.ArgumentParser()
     parser.add_argument('--profile-override', action="store", help="Override Certificate Profile in enrollments")
@@ -25,7 +25,7 @@ if __name__ == "__main__":
     parser.add_argument('--write-full-chain', action="store_true",
                         help="Write a PEM encoded file containing the entire chain, excluding the root, and write the Root to its own PEM encoded file")
     parser.add_argument('enrollments', nargs='+', help="Enrollments to process")
-    args = parser.parse_args()
+    args = parser.parse_args(raw_args)
 
     config = Config.from_file("config.yaml")
     ca = CertificateAuthority(config)
@@ -87,3 +87,7 @@ if __name__ == "__main__":
             write_full_chain(ca, subject_keys, leaf_profile)
 
         logger.info(f"Certificate issued and saved to {filename}")
+
+
+if __name__ == "__main__":
+    main()

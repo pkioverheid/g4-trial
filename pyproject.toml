@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "certbit"
+version = "0.1.0"
+description = "Generate certificate hierarchies"
+readme = "README.md"
+requires-python = ">=3.12"
+license-files = [
+    "LICENSE",
+]
+dependencies = [
+    "pyyaml",
+    "cryptography>=42.0.0",
+    "jschon",
+    "asn1crypto",
+    "mashumaro",
+]
+
+[project.scripts]
+create-ca = "certbit.bin.createca:main"
+create-csr = "certbit.bin.createcsr:main"
+generate-cert = "certbit.bin.generatecert:main"
+generate-crl = "certbit.bin.generatecrl:main"
+sign-cert = "certbit.bin.signcert:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["certbit*"]
+
+[tool.setuptools.package-data]
+certbit = ["schema/*.json"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

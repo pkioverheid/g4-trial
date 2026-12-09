@@ -15,7 +15,7 @@ def force_int(value):
 
 
 def load_yaml(filename):
-    with open(filename, 'r') as f:
+    with open(filename, 'r', encoding='utf-8') as f:
         return yaml.safe_load(f)
 
 
@@ -50,7 +50,7 @@ def output_errors(errors):
 
 def choose(prompt, options):
     """
-    Print provided list and let the use choose an option. 
+    Print provided list and let the use choose an option.
     """
     print(prompt)
     for i, option in enumerate(options, 1):

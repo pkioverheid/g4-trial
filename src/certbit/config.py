@@ -3,11 +3,12 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import yaml
-from jschon import JSON, JSONSchema, create_catalog
+from jschon import JSON
 from mashumaro.config import BaseConfig
 from mashumaro.mixins.yaml import DataClassYAMLMixin
 
-from lib.util import output_errors
+from certbit.schema import read_schema
+from certbit.util import output_errors
 
 
 # Ensure our output directories exist
@@ -38,7 +39,7 @@ class Config(DataClassYAMLMixin):
     pds_location: PDSLocation = PDSLocation('https://www.github.com/pkioverheid/g4-trial', 'en')
 
     class Config(BaseConfig):
-        aliases = {
+        aliases = {  # noqa: RUF012
             'base_dir': 'baseDir',
             'log_filename': 'logFilename',
             'ca_issuers_base_url': 'caIssuersBaseUrl',
@@ -67,8 +68,7 @@ class Config(DataClassYAMLMixin):
         except yaml.YAMLError as e:
             raise SyntaxError("Invalid YAML") from e
 
-        create_catalog("2020-12")
-        schema = JSONSchema.loadf(os.path.join('schema', 'config.json'))
+        schema = read_schema("config.json")
 
         instance = JSON(data)
         result = schema.evaluate(instance)

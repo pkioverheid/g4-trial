@@ -21,8 +21,8 @@ from cryptography.x509 import (
     UniformResourceIdentifier,
 )
 
-from lib.ca import CertificateAuthority
-from lib.config import Config
+from certbit.ca import CertificateAuthority
+from certbit.config import Config
 
 
 class TestCert(unittest.TestCase):

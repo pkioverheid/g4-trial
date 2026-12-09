@@ -10,7 +10,7 @@ from cryptography.x509 import (
     load_pem_x509_csr,
 )
 
-from lib.san import build_san_extension, read_generalnames
+from certbit.san import build_san_extension, read_generalnames
 
 
 class TestSANFunctions(unittest.TestCase):

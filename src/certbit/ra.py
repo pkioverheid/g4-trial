@@ -10,7 +10,7 @@ logger = logging.getLogger(__name__)
 def validate(enrollment: dict, profile: dict) -> None:
     """
     Validate CSR against the certificate profile. Raises exception
-    if validation fails. 
+    if validation fails.
     :param enrollment:
     :param profile:
     """

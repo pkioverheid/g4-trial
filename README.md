@@ -94,12 +94,12 @@ First you'll need to install the software. This can be done directly on your hos
 ## (option 1) Installation locally
 
 1. Clone this repository locally
-2. You will need Python >=3.10 installed. If not already installed, please follow the instructions for your operating system at https://www.python.org;
+2. You will need Python >=3.12 installed. If not already installed, please follow the instructions for your operating system at https://www.python.org;
 3. To be able to install additional libraries, you will need to install `pip`. For instructions please refer to https://packaging.python.org/en/latest/tutorials/installing-packages/;
 4. (optional) create and activate a virtualenv, see previous hyperlink;
-5. Install the packages this repository requires: 
+5. Install the packages this repository requires:
    ```bash
-   pip install -r requirements.txt
+   python -m pip install -r requirements.txt
    ```
    
 ## (option 2) Docker image
@@ -115,7 +115,7 @@ touch config.yaml
 docker pull ghcr.io/pkioverheid/g4-trial:latest
 
 # Create a CA using an ephemeral docker container (see next step)
-docker run -it --rm -v $(pwd)/ca:/app/ca -v $(pwd)/config.yaml:/app/config.yaml ghcr.io/pkioverheid/g4-trial:latest python create-ca.py
+docker run -it --rm -v $(pwd)/ca:/app/ca -v $(pwd)/config.yaml:/app/config.yaml ghcr.io/pkioverheid/g4-trial:latest create-ca
 ```
 
 ## Quick start
@@ -125,8 +125,8 @@ This repository contains examples which allow you a quick look at G4 certificate
 The following commands will create a G4 TRIAL hierarchy for private TLS and one end entity certificate to secure a TLS endpoint on your local machine. If a Docker container is used these commands will vary slightly. 
 
 ```bash
-echo 1 | python create-ca.py
-python generate-cert.py examples/enrollment/G4-Private-G-TLS-SYS-withOIN.yaml
+echo 1 | create-ca
+generate-cert examples/enrollment/G4-Private-G-TLS-SYS-withOIN.yaml
 ```
 
 Private keys are placed in the `ca/private` directory and certificates are placed into the `ca/certs`. 
@@ -149,7 +149,7 @@ There are two methods to initialise:
    ```
 3. Create the top three layers of the CA hierarchy for one or more [G4 Domains](https://cp.pkioverheid.nl/pkioverheid-por-v5.1.html#id__11-overview). These are the self-signed Root CA, Domain CA and Issuing (fauxTSP) CA. This command will prompt which for which PKIoverheid G4 domain you'd like to create private keys, certificates and their (empty) Certificate Revocation Lists (CRL). 
    ```bash
-   python create-ca.py
+   create-ca
    ```
 
 ### Option 2: Joining the shared TRIAL hierarchy
@@ -169,7 +169,7 @@ This method allows you to create certificates operable with other providers of G
 4. Within the enrollment file, replace any occurrence of the string "My TSP" with your organization name (including spaces), for example "My Organization".
 5. Generate the Certificate Signing Requests (CSR) by running the command below and providing the files you edited:
    ```bash
-   python create-csr.py <enrollment files>
+   create-csr <enrollment files>
    ```
    Your enrollment will be validated, and when successful a private key and a CSR file will be created. The private key will be located within the `ca/private` directory while the CSR will be saved to the current directory.
 6. Send the CSR files to pkioverheid@logius.nl;
@@ -177,7 +177,7 @@ This method allows you to create certificates operable with other providers of G
 8. Place the certificate file(s) into the directory `ca/certs/`
 9. Generate a boilerplate revocation file (which currently does not exist) and generate the first CRL for your certificate:
    ```bash
-   python generate-crl.py -f revocations/<enrollment filename>
+   generate-crl -f revocations/<enrollment filename>
    ```
 
 ## Create end entity certificates
@@ -221,7 +221,7 @@ subjectAltNames:
 The file indicates which certificate profile is to be used, provides `subject` information and (in this case) two FQDNs to be included in the certificate. This example uses both a KvK registration number in the `organizationIdentifier` field and a test OIN indicated by the `00000099` prefix in the `serialNumber` field. For each end entity certificate you want to create, create an appropriate enrollment file with an unique filename and modify it according to your needs. Then run:
 
 ```bash
-python generate-cert.py <one or more enrollment files>
+generate-cert <one or more enrollment files>
 ```
 
 Prior to generating the certificate, the script will validate your enrollment file against the requirements for the selected certificate profile and output any discrepancies. Please note that no validations are performed on the actual contents of each attribute, please refer to the documents listed under [Certificate Profiles](#certificate-profiles) to determine what information should be included in each field. 
@@ -233,7 +233,7 @@ The filenames of the newly generated private and public keys will match the file
 A Subscriber usually generates a key pair themselves, encapsulates the public key alongside `subject` and `subjectAlternateNames` information into a PKCS #10 CSR. To generate the certificate using the default settings, run:    
 
 ```bash
-python sign-cert.py <CSR file>
+sign-cert <CSR file>
 ```
 
 This will attempt to localize the appropriate certificate profile. If none or multiple are found an error is shown. Use the `--profile` flag to manually select the certificate profile to use.
@@ -266,7 +266,7 @@ Only three values are needed per revocation:
 After modification of the revocations file, create a new CRL by executing:
 
 ```shell
-python generate-crl.py <revocation file>
+generate-crl <revocation file>
 ```
 
 Please do not rename the created CRL file(s) as they are referenced by other certificates (see below) and are used to increment the `cRLNumber` included within each CRL. Publish the CRL file accordingly (see below). 
@@ -300,20 +300,20 @@ pdsLocation:
 
 The parameter `crlRenewalHours` indicates the lifespan of a CRL, i.e. the difference between `thisUpdate` and `nextUpdate`. The default is 48 hours, but can be modified for testing purposes. 
 
-# File list
+# Tool list
 
-| Filename           | Description                                                                   |
-|--------------------|-------------------------------------------------------------------------------|
-| `create_ca.py`     | Script to create the top level CA private keys and certificates               |
-| `create_csr.py`    | Script to create a Certificate Signing Request to be signed by another entity |
-| `generate-cert.py` | Script to create any number of end entity private keys and certificates       |
-| `generate-crl.py`  | Script to create CRLs for a CA                                                |
-| `sign-cert.py`     | Signs a certificate based upon a previously generated CSR                     |
-| `start_server.sh`  | A minimal webserver to host generated certificates and CRLs                   |
-| `ca/private/*.key` | Generated private keys                                                        |
-| `ca/certs/*.pem`   | Issued certificates                                                           |
-| `ca/crl/*.crl`     | CRLs for the generated CA certificates                                        |
-| `examples`         | Example files to create end entity certificates and revocation lists          |
+| Filename           | Description                                                          |
+|--------------------|----------------------------------------------------------------------|
+| `create-ca`        | Creates the top level CA private keys and certificates               |
+| `create-csr`       | Creates a Certificate Signing Request to be signed by another entity |
+| `generate-cert`    | Creates any number of end entity private keys and certificates       |
+| `generate-crl`     | Creates CRLs for a CA                                                |
+| `sign-cert`        | Signs a certificate based upon a previously generated CSR            |
+| `start_server.sh`  | A minimal webserver to host generated certificates and CRLs          |
+| `ca/private/*.key` | Generated private keys                                               |
+| `ca/certs/*.pem`   | Issued certificates                                                  |
+| `ca/crl/*.crl`     | CRLs for the generated CA certificates                               |
+| `examples`         | Example files to create end entity certificates and revocation lists |
 
 # Requirements
 

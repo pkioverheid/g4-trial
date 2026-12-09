@@ -15,10 +15,10 @@ class Eventlog:
 
     def log(self, msg: str) -> None:
         with open(self.config.log_filename, "a") as log:
-            str = '%(asctime)s;%(name)s;%(levelname)s;%(message)s\n' % { #noqa: UP031
+            str = '%(asctime)s;%(name)s;%(levelname)s;%(message)s\n' % {  # noqa: UP031
                 'asctime': datetime.datetime.now(datetime.timezone.utc),
                 'name': 'events',
-                'levelname': 'INFO', 
+                'levelname': 'INFO',
                 'message': msg
             }
             log.write(str)
@@ -46,6 +46,6 @@ class Eventlog:
                 if row[3] != "issued":
                     continue
                 if row[5] == issuer_dn and row[7] == str(serial_number):
-                    return row[4],row[8]
+                    return row[4], row[8]
 
         raise ValueError(f"Certificate with serial number {serial_number} issued by {issuer_dn} not found")

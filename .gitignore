@@ -1,5 +1,19 @@
+# CA directories and output
 /ca/
-__pycache__
+/test-ca/
+/myca/
 /*.csr
+unittest.log
+
+# Build artifacts
+/build/
+*/*.egg-info
+__pycache__
+
+# Python virtual environments
 .coverage
+.pytest_cache
+.ruff_cache
 __test
+.venv
+venv/

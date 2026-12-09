@@ -1,7 +1,7 @@
 import unittest
 
-from lib.config import Config, PDSLocation
-from lib.qc_statements import (
+from certbit.config import Config, PDSLocation
+from certbit.qc_statements import (
     PdsLocations,
     QCStatements,
     QcTypeSyntax,
