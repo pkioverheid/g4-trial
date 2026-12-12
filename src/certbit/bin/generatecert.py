@@ -5,7 +5,7 @@ import sys
 
 from cryptography.hazmat.primitives import serialization
 
-from certbit import ra
+from certbit.bin.validation import validate
 from certbit.ca import CertificateAuthority
 from certbit.cert import IssuerNotFoundError
 from certbit.chain import write_full_chain
@@ -42,7 +42,7 @@ def main(raw_args=None):
         enrollment = load_yaml(filename)
         leaf_profile = load_yaml(args.profile_override or enrollment['profile'])
 
-        ra.validate(enrollment, leaf_profile)
+        validate(enrollment, leaf_profile)
 
         # Find issuer keypair by its DN from its enrollment
         issuer = load_yaml(os.path.join('enrollment', leaf_profile['issuer']))
