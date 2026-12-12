@@ -39,13 +39,17 @@ def eprint(*args, **kwargs):
     print(*args, file=sys.stderr, **kwargs)
 
 
-def output_errors(errors):
+def iter_errors(errors):
     for error in errors:
-        # print(error)
         if 'error' in error:
-            print(f"- {error['instanceLocation']}: {error['error']}")
+            yield error
         else:
-            output_errors(error['errors'])
+            yield from iter_errors(error['errors'])
+
+
+def output_errors(errors):
+    for error in iter_errors(errors):
+        print(f"- {error['instanceLocation']}: {error['error']}")
 
 
 def choose(prompt, options):

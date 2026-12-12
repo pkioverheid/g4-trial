@@ -10,7 +10,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.x509 import load_pem_x509_csr
 from jschon import JSON, JSONSchema, create_catalog
 
-from certbit import ra
+from certbit.bin.validation import validate
 from certbit.ca import CertificateAuthority
 from certbit.chain import write_full_chain
 from certbit.config import Config
@@ -111,7 +111,7 @@ def main():
 
         # Load the associated profile and validate
         subject_profile = load_yaml(enrollment['profile'])
-        ra.validate(enrollment, subject_profile)
+        validate(enrollment, subject_profile)
 
         # Load subject public key from CSR
         subject_keys = (

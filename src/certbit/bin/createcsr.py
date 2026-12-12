@@ -4,7 +4,7 @@ import sys
 
 from cryptography.hazmat.primitives import serialization
 
-from certbit import ra
+from certbit.bin.validation import validate
 from certbit.ca import CertificateAuthority
 from certbit.config import Config
 from certbit.util import load_yaml
@@ -34,7 +34,7 @@ def main():
         enrollment = load_yaml(filename)
         profile = load_yaml(enrollment['profile'])
 
-        ra.validate(enrollment, profile)
+        validate(enrollment, profile)
 
         csr = service.create(profile, enrollment, subject_keys, password=args.subject_password)
 
