@@ -1,5 +1,6 @@
 import logging
 import os
+import re
 from enum import StrEnum
 from pathlib import Path
 
@@ -34,8 +35,15 @@ def get_hash_algo(name):
 class KeyPair:
 
     @classmethod
-    def with_contents(cls, private_key: rsa.RSAPrivateKey, public_key: rsa.RSAPublicKey, certificate: x509.Certificate):
+    def with_contents(
+        cls, private_key: rsa.RSAPrivateKey | None, public_key: rsa.RSAPublicKey,
+        certificate: x509.Certificate | None, *, basename: str | None = None,
+    ) -> "KeyPair":
+        """For issuance, supply a basename for URL templates and the event log."""
+        if basename is not None and (basename in {".", ".."} or not re.fullmatch(r"[a-zA-Z0-9._~-]+", basename)):
+            raise ValueError("Invalid key pair basename")
         instance = cls()
+        instance._basename = basename
         instance.privatekeyfile = None
         instance.derfile = None
         instance.pemfile = None
@@ -59,9 +67,13 @@ class KeyPair:
         return self.private_key_exists() or self.certificate_exists()
 
     def private_key_exists(self) -> bool:
+        if self.privatekeyfile is None:
+            return self.private_key is not None
         return os.path.isfile(self.privatekeyfile)
 
     def certificate_exists(self) -> bool:
+        if self.derfile is None:
+            return self.certificate is not None
         return os.path.isfile(self.derfile) or os.path.isfile(self.pemfile)
 
     def load(self, password: str | None = None) -> "KeyPair":
@@ -141,7 +153,11 @@ class KeyPair:
 
     @property
     def basename(self):
-        return Path(self.derfile).stem
+        if self.derfile is not None:
+            return Path(self.derfile).stem
+        if self._basename is None:
+            raise ValueError("Supply a basename when signing with in-memory keys")
+        return self._basename
 
     def __str__(self):
         p_loaded = ""
