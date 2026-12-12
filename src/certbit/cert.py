@@ -142,6 +142,9 @@ class IssueService:
 
         logger.debug(f"Signing certificate {as_name(enrollment['subject']).rfc4514_string()} using {issuer_name.rfc4514_string()}")
 
+        # Resolve the subject identifier before signing so event logging cannot fail on a missing basename.
+        _ = subject_keys.basename
+
         # Replace placeholders with actual values
         replacements = self.config.to_dict()
         replacements['issuerBaseName'] = issuer_keys.basename
