@@ -72,7 +72,7 @@ class KeyPair:
             self._load_private_key(password)
 
         if not self.certificate:
-            self._load_certificate()
+            self.load_certificate()
 
         logger.debug("Loaded private key and certificate files")
 
@@ -85,8 +85,8 @@ class KeyPair:
             self.private_key = serialization.load_pem_private_key(f.read(), password=password)
         return self
 
-    def _load_certificate(self) -> "KeyPair":
-        # Load the certificate and extract the public key
+    def load_certificate(self) -> "KeyPair":
+        """Load the public certificate without opening the private key."""
         try:
             with open(self.derfile, "rb") as f:
                 self.certificate = load_der_x509_certificate(f.read())
