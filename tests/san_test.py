@@ -1,6 +1,8 @@
+import ipaddress
 import os
 import unittest
 
+from cryptography import x509
 from cryptography.x509 import (
     DNSName,
     ObjectIdentifier,
@@ -49,6 +51,19 @@ class TestSANFunctions(unittest.TestCase):
             ]
 
         self.assertEqual(actual, expected)
+
+    def test_read_generalnames_rejects_unsupported_names_in_mixed_sans(self):
+        unsupported = [
+            x509.UniformResourceIdentifier("https://example.test/"),
+            x509.IPAddress(ipaddress.ip_address("192.0.2.1")),
+            x509.DirectoryName(x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, "Example")])),
+            x509.RegisteredID(ObjectIdentifier("1.2.3.4")),
+        ]
+        for name in unsupported:
+            with self.subTest(name=name):
+                names = SubjectAlternativeName([DNSName("example.test"), name])
+                with self.assertRaisesRegex(NotImplementedError, "Unsupported GeneralName"):
+                    read_generalnames(names.public_bytes())
 
     def test_read_generalnames(self):
 
