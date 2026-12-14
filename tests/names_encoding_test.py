@@ -45,3 +45,22 @@ class TestLiteralNameValues(unittest.TestCase):
         self.assertEqual(len(name.rdns), 2)
         self.assertTrue(all(len(rdn) == 1 for rdn in name.rdns))
         self.assertEqual([a.value for a in name], ['One, literal', 'Two+literal'])
+
+    def test_as_dict_rejects_repeated_attributes(self):
+        name = x509.Name([
+            x509.NameAttribute(NameOID.COMMON_NAME, 'One'),
+            x509.NameAttribute(NameOID.ORGANIZATION_NAME, 'Example'),
+            x509.NameAttribute(NameOID.COMMON_NAME, 'Two'),
+        ])
+        with self.assertRaisesRegex(ValueError, 'Repeated.*CN'):
+            as_dict(name)
+
+    def test_as_dict_rejects_multi_valued_rdns(self):
+        name = x509.Name([
+            x509.RelativeDistinguishedName([
+                x509.NameAttribute(NameOID.COMMON_NAME, 'One'),
+                x509.NameAttribute(NameOID.ORGANIZATIONAL_UNIT_NAME, 'Two'),
+            ]),
+        ])
+        with self.assertRaisesRegex(ValueError, 'Multi-valued RDN'):
+            as_dict(name)

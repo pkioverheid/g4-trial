@@ -60,13 +60,19 @@ def as_name(d: dict):
 
 
 def as_dict(n: Name):
+    """Convert a name to the flat enrollment mapping without losing attributes or RDN grouping."""
     res = {}
-    for attrs in n.rdns:
-        for attr in attrs:
-            items = [a for a in attributes if a.oid == attr.oid]
-            if not items:
-                raise AttributeError(f"{attr.oid} has not a defined shortname")
-            res[items[0].short_name or items[0].long_name] = attr.value
+    for rdn in n.rdns:
+        if len(rdn) != 1:
+            raise ValueError("Multi-valued RDNs cannot be represented in an enrollment subject")
+        attr = next(iter(rdn))
+        item = next((a for a in attributes if a.oid == attr.oid), None)
+        if item is None:
+            raise AttributeError(f"{attr.oid} has not a defined shortname")
+        key = item.short_name or item.long_name
+        if key in res:
+            raise ValueError(f"Repeated subject attribute {key} cannot be represented in an enrollment subject")
+        res[key] = attr.value
     return res
 
 
