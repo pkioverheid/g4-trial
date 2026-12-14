@@ -97,7 +97,7 @@ AnotherName._oid_specs = {
 
 def read_generalnames(names_raw: bytes):
     """
-    Parses GeneralNames as DER and returns a list of included alternate names
+    Decode DER GeneralNames, rejecting unsupported types rather than returning a partial list.
     """
 
     results: list[str | dict] = []
@@ -131,5 +131,8 @@ def read_generalnames(names_raw: bytes):
                 raise NotImplementedError(f"Unsupported type {name} for AnotherName. Please open a Github issue. ")
 
             results.append(result)
+
+        else:
+            raise NotImplementedError(f"Unsupported GeneralName type: {name.name}")
 
     return results
